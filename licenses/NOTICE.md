@@ -30,8 +30,8 @@ builds as `licenses/FLOW-GPL-3.0.txt`.
 
 ## Browser dependencies
 
-- ONNX Runtime Web 1.29.0: Microsoft, MIT. Full license is copied to `licenses/ONNX-RUNTIME-MIT.txt` in extension builds.
-- Hugging Face Tokenizers 0.1.3: Hugging Face, Apache-2.0. Full license is copied to `licenses/TOKENIZERS-APACHE-2.0.txt` in extension builds.
+- ONNX Runtime Web 1.29.0: Microsoft, MIT. Full license is copied to `licenses/ONNX-RUNTIME-MIT.txt` in extension builds. Source: tag `v1.29.0` of https://github.com/Microsoft/onnxruntime, the repository named by the `onnxruntime-web@1.29.0` npm package.
+- Hugging Face Tokenizers 0.1.3: Hugging Face, Apache-2.0. Full license is copied to `licenses/TOKENIZERS-APACHE-2.0.txt` in extension builds. Source: tag `v0.1.3` of https://github.com/huggingface/tokenizers.js.
 
 ## Project licensing
 
