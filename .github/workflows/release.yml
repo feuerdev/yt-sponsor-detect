@@ -1,0 +1,53 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths: [src/manifest.json]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        run: |
+          tag="v$(jq -r .version src/manifest.json)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.version.outputs.released != 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.version.outputs.released != 'true'
+        run: npm ci
+      - if: steps.version.outputs.released != 'true'
+        run: npm run setup
+      - if: steps.version.outputs.released != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.version.outputs.released != 'true'
+        run: |
+          export BENCH_CHROME="$(node -e "import('playwright').then(p => console.log(p.chromium.executablePath()))")"
+          BENCH_MEMORY_BUDGET=8192 BENCH_MIN_AVAILABLE=1024 npm test
+      - if: steps.version.outputs.released != 'true'
+        run: npm run build
+      - if: steps.version.outputs.released != 'true'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          NAME: ${{ github.event.repository.name }}
+        run: |
+          (cd dist && zip -r "../$NAME-$TAG.zip" . -x '*.map')
+          gh release create "$TAG" "$NAME-$TAG.zip" --title "$TAG" --target "$GITHUB_SHA" --generate-notes
