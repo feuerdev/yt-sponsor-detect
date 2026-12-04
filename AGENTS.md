@@ -2,7 +2,7 @@
 
 A Manifest V3 Chrome extension that skips sponsor reads on YouTube with a local model. [docs/viewer-experience.md](docs/viewer-experience.md) describes the architecture and the evidence collected so far. [docs/development.md](docs/development.md) covers building.
 
-There is no CI for PRs. The agent that implements a change verifies it before its PR is ready.
+PRs have no CI. The agent that implements a change verifies it before its PR is ready.
 
 ## Verification
 
@@ -26,3 +26,7 @@ The code is GPL-3.0-only. The bundled Ettin weights are CC BY-NC-SA 4.0, and the
 ## Consent
 
 The Chrome Web Store requires consent before the extension handles user data. `src/viewer-content.js` starts nothing until `src/viewer/consent.js` reports consent, which `welcome.html` records. Installing, and updating without consent, opens that page. Keep [PRIVACY.md](PRIVACY.md) and `src/welcome.html` in line with what the code reads and stores.
+
+## Releases
+
+A push to `main` that changes [src/manifest.json](src/manifest.json) runs [the release workflow](.github/workflows/release.yml): if the manifest's version has no release yet, it downloads and verifies the pinned model, runs `npm test` with the native browser checks, builds, and publishes release `v<version>` with the zip to upload to the Chrome Web Store. The release's tag is the source of that version, as [licenses/NOTICE.md](licenses/NOTICE.md) promises. To release, bump the version in `src/manifest.json`, `package.json` and `package-lock.json` in a PR and merge it.
