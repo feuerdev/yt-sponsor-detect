@@ -98,8 +98,8 @@ function init() {
     window.addEventListener('pagehide',()=>{controller?.abort();playback.detach();ui.destroy();observer.disconnect();});
     refresh();
 }
-hasConsent(chrome.storage.local).then(given=>{
-    if(given){init();return;}
-    const waiting=(changes,area)=>{if(consentGiven(changes,area)){chrome.storage.onChanged.removeListener(waiting);init();}};
-    chrome.storage.onChanged.addListener(waiting);
-}).catch(()=>{});
+let started=false;
+function startOnce(){if(started)return;started=true;chrome.storage.onChanged.removeListener(waiting);init();}
+const waiting=(changes,area)=>{if(consentGiven(changes,area))startOnce();};
+chrome.storage.onChanged.addListener(waiting);
+hasConsent(chrome.storage.local).then(given=>{if(given)startOnce();}).catch(()=>{});
