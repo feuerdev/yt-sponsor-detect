@@ -6,6 +6,7 @@ import {loadSettings,normalizeSettings} from '../src/viewer/settings.js';
 import {requestTranscript,REQUEST,RESPONSE} from '../src/viewer/bridge.js';
 import {PlaybackController} from '../src/viewer/playback.js';
 import {PlayerUI} from '../src/viewer/ui.js';
+import {hasConsent,consentGiven} from '../src/viewer/consent.js';
 const source=readFileSync(new URL('../src/viewer-content.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');
 const tick=async()=>{for(let i=0;i<8;i++)await new Promise(resolve=>setImmediate(resolve));};
 class Element {
@@ -25,7 +26,7 @@ class Element {
     querySelector(selector){return descendants(this).find(node=>selector[0]==='.'?node.className.split(' ').includes(selector.slice(1)):node.id===selector.slice(1))||null;}
 }
 function descendants(root){return root.children.flatMap(child=>[child,...descendants(child)]);}
-function fixture(settings={viewerSchema:1,isEnabled:true,autoSkip:true,selfPromotion:false}) {
+function fixture(settings={viewerSchema:1,isEnabled:true,autoSkip:true,selfPromotion:false},{consent=true}={}) {
     const root=new Element('html'),player=new Element('div'),bar=new Element('div'),video=new Element('video');player.id='movie_player';bar.className='ytp-progress-bar';root.appendChild(player);player.appendChild(video);player.appendChild(bar);
     Object.assign(video,{currentTime:1.5,duration:30,playbackRate:1,readyState:4,paused:false,seeking:false});
     const location={pathname:'/watch',search:'?v=first',origin:'https://www.youtube.com'};
@@ -37,20 +38,20 @@ function fixture(settings={viewerSchema:1,isEnabled:true,autoSkip:true,selfPromo
         const payload={videoId:new URLSearchParams(location.search).get('v'),duration:30,track:'automatic',language:'en',timing:'word',words:[{text:'sponsor',start:1,end:2}]};
         for(const fn of win.events.get('message')||[])fn({source:win,origin:location.origin,data:{type:RESPONSE,nonce:value.nonce,payload}});
     });};
-    let message,changed;const timers=new Map();let serial=0;
+    let message;const listeners=new Set(),timers=new Map();let serial=0;const local={consent:consent?{version:1}:undefined};
     class Controller extends PlaybackController{constructor(args){super({...args,timers:{setTimeout:(fn,delay)=>{timers.set(++serial,{fn,delay});return serial;},clearTimeout:id=>timers.delete(id)}});}}
     const context=vm.createContext({document:doc,window:win,location,URLSearchParams,AbortController,crypto:{randomUUID:()=>String(++serial)},queueMicrotask,
-        loadSettings,normalizeSettings,requestTranscript,PlaybackController:Controller,PlayerUI,
+        loadSettings,normalizeSettings,requestTranscript,PlaybackController:Controller,PlayerUI,hasConsent,consentGiven,
         MutationObserver:class{constructor(fn){f.mutate=fn;}observe(){}disconnect(){f.disconnected=true;}},
         chrome:{runtime:{id:'extension',sendMessage:async request=>{
             f.requests.push(request);if(f.reply)return f.reply(request);
             if(request.type==='START_SESSION')return {state:{videoId:request.videoId,token:request.token,status:'loading',segments:[]}};
             if(request.type==='SUBMIT_TRANSCRIPT')return {state:{videoId:request.transcript.videoId,token:request.token,status:'ready',duration:30,segments:[{start:1,end:4,category:'sponsor'}]}};
             return {};
-        },onMessage:{addListener:fn=>{message=fn;}}},storage:{sync:{get:async()=>settings},onChanged:{addListener:fn=>{changed=fn;}}}},
+        },onMessage:{addListener:fn=>{message=fn;}}},storage:{sync:{get:async()=>settings},local:{get:async key=>({[key]:local[key]})},onChanged:{addListener:fn=>{listeners.add(fn);},removeListener:fn=>{listeners.delete(fn);}}}},
     });
     vm.runInContext(source,context);f.context=context;f.sessionRequest=sender=>{let result;message({type:'GET_PLAYER_SESSION'},sender,reply=>{result=reply;});return result;};f.state=state=>message({type:'VIEWER_STATE',state},{id:'extension'});
-    f.change=values=>changed(Object.fromEntries(Object.entries(values).map(([key,newValue])=>[key,{newValue}])), 'sync');
+    f.change=(values,area='sync')=>{for(const fn of [...listeners])fn(Object.fromEntries(Object.entries(values).map(([key,newValue])=>[key,{newValue}])),area);};
     f.refresh=()=>vm.runInContext('refresh()',context);f.close=()=>win.emit('pagehide');
     return f;
 }
@@ -118,5 +119,10 @@ test('Undo suppression survives a same-video retry and its refreshed detector re
     const f=fixture();try{await tick();f.player.querySelector('.ss-skip-notice').children.find(n=>n.tag==='button').emit('click');f.video.emit('seeked');
         await vm.runInContext('start(true)',f.context);await tick();
         assert.equal(f.video.currentTime,1.5,'A detector retry must not skip the restored sponsor again');
+    }finally{f.close();}
+});
+test('content reads nothing on YouTube until consent is given, then starts the open video',async()=>{
+    const f=fixture(undefined,{consent:false});try{await tick();assert.deepEqual(f.requests,[]);
+        f.change({consent:{version:1}},'local');await tick();assert.ok(f.requests.some(r=>r.type==='START_SESSION'&&r.videoId==='first'));assert.ok(f.requests.some(r=>r.type==='SUBMIT_TRANSCRIPT'));
     }finally{f.close();}
 });

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {hasConsent} from './viewer/consent.js';
 import {initializeSettings} from './viewer/settings.js';
 import {SessionCoordinator} from './viewer/coordinator.js';
 import {ResultCache} from './viewer/cache.js';
@@ -30,7 +31,10 @@ export const coordinator=new SessionCoordinator({
         } finally {jobs.delete(jobId);}
     },
 });
-chrome.runtime.onInstalled.addListener(()=>{initializeSettings(chrome.storage.sync).catch(()=>{});});
+chrome.runtime.onInstalled.addListener(details=>{
+    initializeSettings(chrome.storage.sync).catch(()=>{});
+    if(details?.reason==='install'||details?.reason==='update')hasConsent(chrome.storage.local).then(given=>{if(!given)return chrome.tabs.create({url:chrome.runtime.getURL('welcome.html')});}).catch(()=>{});
+});
 // Startup repairs missing defaults without requiring the popup to be opened.
 initializeSettings(chrome.storage.sync).catch(()=>{});
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==='sync'&&(changes.isEnabled?.newValue===false||changes.mode?.newValue==='off'))coordinator.disabled();});

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {loadSettings,normalizeSettings} from './viewer/settings.js';
+import {hasConsent,consentGiven} from './viewer/consent.js';
 import {requestTranscript} from './viewer/bridge.js';
 import {PlaybackController} from './viewer/playback.js';
 import {PlayerUI} from './viewer/ui.js';
@@ -61,37 +62,44 @@ function refresh() {
     }else bindPlayer();
     if(state){showStatus(state);playback.schedule();renderHighlights();}
 }
-const epoch=settingsEpoch;
-loadSettings(chrome.storage.sync).then(value=>{if(settingsEpoch===epoch){settings=value;playback.configure(settings);}}).catch(()=>{});
-chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area!=='sync'||!['viewerSchema','isEnabled','autoSkip','selfPromotion','mode'].some(key=>changes[key]))return;
-    settingsEpoch++;
-    const next={...(settings||normalizeSettings()),viewerSchema:2};
-    for(const key of ['isEnabled','autoSkip','selfPromotion','mode'])if(changes[key])next[key]=changes[key].newValue;
-    if(!changes.mode&&(changes.isEnabled||changes.autoSkip))next.mode=next.isEnabled===false?'off':next.autoSkip===false?'manual':'automatic';
-    settings=normalizeSettings(next);playback.configure(settings);
-    if(!settings.isEnabled){controller?.abort();ui.clearNotice();if(state){state={...state,status:'disabled',segments:[]};showStatus(state);ui.highlights([],state.duration);}}
-    else if(changes.isEnabled||(changes.mode&&state?.status==='disabled'))void start();
-    else if(state)ui.highlights(state.segments.filter(s=>s.category==='sponsor'||settings.selfPromotion),state.duration);
-});
-chrome.runtime.onMessage.addListener((message,sender,respond)=>{
-    if(sender.id&&sender.id!==chrome.runtime.id)return;
-    if(message.type==='GET_PLAYER_SESSION'){respond?.(id&&token&&videoId()===id?{videoId:id,token,paused:state?.paused===true,lastSkip:playback.skipSnapshot(),behaviors:state?.segments.map(s=>playback.behavior(s))}:null);return false;}
-    if(message.type==='VIEWER_STATE')apply(message.state);
-    else if(message.type==='RETRY_VIDEO')void start(true,message.fresh===true);
-    else if(message.type==='PLAYER_ACTION') {
-        if(message.videoId!==id||message.token!==token||videoId()!==id){respond?.({error:'stale_session'});return false;}
-        const success=message.action==='undo'?playback.undo():message.action==='watch'&&playback.watch(message.segment);
-        if(success){ui.clearNotice();if(state)showStatus(state);ui.highlights(state?.segments||[],state?.duration);}
-        respond?.(success?{lastSkip:playback.skipSnapshot()}:{error:'playback_unavailable'});return false;
-    }
-});
-let queued=false;
-const observer=new MutationObserver(()=>{
-    if(queued)return;queued=true;queueMicrotask(()=>{queued=false;refresh();});
-});
-observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','src']});
-window.addEventListener('yt-navigate-finish',refresh);
-window.addEventListener('popstate',refresh);
-window.addEventListener('pagehide',()=>{controller?.abort();playback.detach();ui.destroy();observer.disconnect();});
-refresh();
+function init() {
+    const epoch=settingsEpoch;
+    loadSettings(chrome.storage.sync).then(value=>{if(settingsEpoch===epoch){settings=value;playback.configure(settings);}}).catch(()=>{});
+    chrome.storage.onChanged.addListener((changes,area)=>{
+        if(area!=='sync'||!['viewerSchema','isEnabled','autoSkip','selfPromotion','mode'].some(key=>changes[key]))return;
+        settingsEpoch++;
+        const next={...(settings||normalizeSettings()),viewerSchema:2};
+        for(const key of ['isEnabled','autoSkip','selfPromotion','mode'])if(changes[key])next[key]=changes[key].newValue;
+        if(!changes.mode&&(changes.isEnabled||changes.autoSkip))next.mode=next.isEnabled===false?'off':next.autoSkip===false?'manual':'automatic';
+        settings=normalizeSettings(next);playback.configure(settings);
+        if(!settings.isEnabled){controller?.abort();ui.clearNotice();if(state){state={...state,status:'disabled',segments:[]};showStatus(state);ui.highlights([],state.duration);}}
+        else if(changes.isEnabled||(changes.mode&&state?.status==='disabled'))void start();
+        else if(state)ui.highlights(state.segments.filter(s=>s.category==='sponsor'||settings.selfPromotion),state.duration);
+    });
+    chrome.runtime.onMessage.addListener((message,sender,respond)=>{
+        if(sender.id&&sender.id!==chrome.runtime.id)return;
+        if(message.type==='GET_PLAYER_SESSION'){respond?.(id&&token&&videoId()===id?{videoId:id,token,paused:state?.paused===true,lastSkip:playback.skipSnapshot(),behaviors:state?.segments.map(s=>playback.behavior(s))}:null);return false;}
+        if(message.type==='VIEWER_STATE')apply(message.state);
+        else if(message.type==='RETRY_VIDEO')void start(true,message.fresh===true);
+        else if(message.type==='PLAYER_ACTION') {
+            if(message.videoId!==id||message.token!==token||videoId()!==id){respond?.({error:'stale_session'});return false;}
+            const success=message.action==='undo'?playback.undo():message.action==='watch'&&playback.watch(message.segment);
+            if(success){ui.clearNotice();if(state)showStatus(state);ui.highlights(state?.segments||[],state?.duration);}
+            respond?.(success?{lastSkip:playback.skipSnapshot()}:{error:'playback_unavailable'});return false;
+        }
+    });
+    let queued=false;
+    const observer=new MutationObserver(()=>{
+        if(queued)return;queued=true;queueMicrotask(()=>{queued=false;refresh();});
+    });
+    observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','src']});
+    window.addEventListener('yt-navigate-finish',refresh);
+    window.addEventListener('popstate',refresh);
+    window.addEventListener('pagehide',()=>{controller?.abort();playback.detach();ui.destroy();observer.disconnect();});
+    refresh();
+}
+hasConsent(chrome.storage.local).then(given=>{
+    if(given){init();return;}
+    const waiting=(changes,area)=>{if(consentGiven(changes,area)){chrome.storage.onChanged.removeListener(waiting);init();}};
+    chrome.storage.onChanged.addListener(waiting);
+}).catch(()=>{});
