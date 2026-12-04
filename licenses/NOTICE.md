@@ -34,8 +34,8 @@ builds as `licenses/FLOW-GPL-3.0.txt`.
 
 ## Project licensing
 
-The original project remains `UNLICENSED` pending the owner's license decision.
-Distribution of combined covered code requires GPL-compatible licensing and
-corresponding source. Model distribution or adaptation carries its separate
-attribution, non-commercial and share-alike conditions. This notice does not
-grant commercial rights or clear model-training-data rights.
+The extension's code is GPL-3.0-only, see `LICENSE` in the repository root.
+Its source is public at https://github.com/feuerdev/yt-sponsor-detect. The
+model weights keep their separate attribution, non-commercial and share-alike
+conditions, so the extension is distributed free of charge. This notice does
+not grant commercial rights or clear model-training-data rights.
