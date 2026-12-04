@@ -14,4 +14,4 @@
 .ss-marker-label{position:absolute;bottom:68px;left:0;max-width:calc(100% - 8px);padding:7px 10px;color:#fff;background:#101827;border:1px solid #ffe066;border-radius:6px;pointer-events:none;box-sizing:border-box}
 @media(max-width:480px){.ss-viewer{inset:8px}.ss-controls-panel{bottom:50px}.ss-marker-label{bottom:58px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.ss-viewer *{transition:none}}
-@media(forced-colors:active){.ss-highlight{background:Highlight;border-color:Canvas}}
+@media(forced-colors:active){.ss-highlight{background:Highlight;border-color:Canvas}.ss-highlight.ss-muted{background:GrayText}}

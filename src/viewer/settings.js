@@ -21,7 +21,7 @@ export const STATUS_TEXT=Object.freeze({
     no_captions:'No captions available for this video',unsupported_language:'English captions are required for local analysis',
     fetch_failed:'Could not retrieve captions',invalid_captions:'Caption timing could not be read',insufficient_text:'No usable speech captions',
     model_unavailable:'Local model unavailable',inference_failed:'Local analysis could not finish',invalid_output:'Local analysis returned invalid results',
-    disabled:'Sponsor detection is off',ad:'Waiting for YouTube ad to finish',
+    disabled:'Sponsor skipping is off',ad:'Waiting for YouTube ad to finish',
 });
 export function statusText(state) {
     if(!state)return 'Open a YouTube video';
