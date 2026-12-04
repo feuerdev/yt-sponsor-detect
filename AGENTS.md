@@ -2,7 +2,7 @@
 
 A Manifest V3 Chrome extension that skips sponsor reads on YouTube with a local model. [docs/viewer-experience.md](docs/viewer-experience.md) describes the architecture and the evidence collected so far. [docs/development.md](docs/development.md) covers building.
 
-PRs have no CI. The agent that implements a change verifies it before its PR is ready.
+There is no CI for PRs. The agent that implements a change verifies it before its PR is ready.
 
 ## Verification
 
