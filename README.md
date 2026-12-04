@@ -14,7 +14,7 @@ Estimates can include some ordinary content. Videos need English speech captions
 
 ## Privacy
 
-Sponsor Skipper asks for your agreement before it reads anything on YouTube. Captions are fetched from YouTube by your browser and analysed locally. They're never uploaded. Settings sync through Chrome. Finished estimates for the last 30 videos are kept in local storage and reused for up to 48 hours, and "Not a sponsor" corrections stay until you reset them. See the [privacy policy](PRIVACY.md).
+Sponsor Skipper asks for your agreement before it reads anything on YouTube. Captions are fetched from YouTube by your browser and analyzed locally. They're never uploaded. Settings sync through Chrome. Finished estimates for the last 30 videos are kept in local storage and reused for up to 48 hours, and "Not a sponsor" corrections stay until you reset them. See the [privacy policy](PRIVACY.md).
 
 ## License
 

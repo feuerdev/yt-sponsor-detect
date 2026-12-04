@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import {statusText} from './settings.js';
+import {statusText,MODE_LABELS} from './settings.js';
 export function formatTime(seconds) {
     const value=Math.max(0,Math.floor(seconds)),hours=Math.floor(value/3600);
     return (hours?hours+':':'')+String(Math.floor(value/60)%60).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
 }
 export function rangeText(segment){return formatTime(segment.start)+'–'+formatTime(segment.end);}
-export function behaviorText(value){return value==='rejected'?'Rejected · will not skip automatically':value==='replay'?'Replay allowed · will not skip automatically':value==='automatic'?'Automatic skip':'Manual skip';}
+export function behaviorText(value){return value==='rejected'?'Marked “Not a sponsor” · won’t skip automatically':value==='replay'?'Won’t skip automatically again':value==='automatic'?'Automatic skip':'Manual skip';}
 export function coverageText(state) {
     const d=state?.diagnostics;if(!d?.coverage)return '';
     const start=d.coverageStart||0,end=d.coverageEnd??state.duration;
-    return 'Checked '+formatTime(start)+'–'+formatTime(end)+(d.coverage==='partial'?'. Partial coverage; the rest was not checked.':'. Checked available English captions.')
+    return (d.coverage==='partial'?'Checked '+formatTime(start)+'–'+formatTime(end)+' only. The rest of the video wasn’t checked.':'Checked available English captions ('+formatTime(start)+'–'+formatTime(end)+').')
         +(d.timing==='estimated'?' Segment boundaries are estimated from caption lines.':'');
 }
 // The timer counts only time when neither pointer nor keyboard owns the notice.
@@ -32,8 +32,8 @@ export class PlayerUI {
         const panel=this.doc.createElement('div');panel.className='ss-controls-panel';panel.id='ss-controls-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Sponsor Skipper controls');
         const status=this.doc.createElement('div');status.className='ss-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
         const text=this.doc.createElement('span');status.appendChild(text);panel.appendChild(status);
-        const select=this.doc.createElement('select');select.setAttribute('aria-label','Sponsor detection mode');
-        for(const mode of ['off','manual','automatic']){const option=this.doc.createElement('option');option.value=mode;option.textContent=mode[0].toUpperCase()+mode.slice(1);select.appendChild(option);}
+        const select=this.doc.createElement('select');select.setAttribute('aria-label','Sponsor skipping');
+        for(const [mode,label] of Object.entries(MODE_LABELS)){const option=this.doc.createElement('option');option.value=mode;option.textContent=label;select.appendChild(option);}
         select.addEventListener('change',()=>this.mode(select.value));panel.appendChild(select);
         const pause=this.button('Pause automatic skips for this visit',()=>this.pause(!this.lastState?.paused));panel.appendChild(pause);
         const retry=this.button('Recheck captions',()=>this.retry());panel.appendChild(retry);
@@ -101,7 +101,7 @@ export class PlayerUI {
     skipped({seconds,undo}) {
         if(!this.root)return;this.clearNotice();
         const notice=this.doc.createElement('div');notice.className='ss-skip-notice';notice.setAttribute('role','status');
-        const text=this.doc.createElement('span');text.textContent='Skipped possible sponsor · '+Math.max(1,Math.round(seconds))+'s';
+        const text=this.doc.createElement('span');text.textContent='Skipped '+Math.max(1,Math.round(seconds))+'s of a possible sponsor';
         const button=this.button('Undo',()=>{if(undo()){this.clearNotice();this.focusControl();this.highlights(this.lastSegments||[],this.lastDuration);}else{text.textContent='Playback is unavailable. Try Undo after the ad or video loads.';}});
         notice.appendChild(text);notice.appendChild(button);this.root.appendChild(notice);
         const timer=new NoticeTimer(()=>this.clearNotice(),{timers:this.timers});this.noticeTimer=timer;
@@ -113,7 +113,7 @@ export class PlayerUI {
         const existing=this.root.querySelector('.ss-manual-offer');
         if(!offer){if(existing&&existing===this.doc.activeElement)this.focusControl();existing?.remove();return;}
         const duration=offer.segment?Math.max(1,Math.round(offer.segment.end-offer.segment.start))+'s':'';
-        const label='Skip possible sponsor'+(duration?' · '+duration:'');
+        const label='Skip possible sponsor'+(duration?' ('+duration+')':'');
         if(existing){if(existing.textContent!==label)existing.textContent=label;return;}
         const button=this.button(label,()=>this.offer?.skip());button.className='ss-manual-offer';button.setAttribute('aria-label',label);this.root.appendChild(button);
     }

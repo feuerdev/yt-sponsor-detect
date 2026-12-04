@@ -9,14 +9,13 @@ function render(state) {
     const mode=settings?.mode||'automatic';
     const status=mode==='off'?'disabled':state?.status==='loading'&&state.stage==='recovering'?'recovering':state?.status==='analyzing'&&state.stage==='initializing'?'initializing':state?.status;
     const label=statusText(mode==='off'?{status:'disabled'}:state?{...state,status,mode}:null);if($('status').textContent!==label)$('status').textContent=label;
-    $('video').textContent=state?'Current video · '+state.videoId:'Current video';$('mode-summary').textContent='Mode: '+mode+(state?.paused?' · Automatic skips paused for this visit':'');
     $('pause').disabled=!state||mode!=='automatic'||busy;$('pause').textContent=state?.paused?'Resume automatic skips':'Pause automatic skips for this visit';
     $('retry').hidden=!state;$('fresh').hidden=!state;$('retry').disabled=!state||mode==='off'||busy;$('fresh').disabled=$('retry').disabled;
     $('coverage').textContent=coverageText(state);
     const p=state?.progress;$('progress').textContent=state?.status==='analyzing'&&Number.isFinite(p?.processed)&&p.total>0?'Checked '+p.processed+' of '+p.total+' caption batches.':'';
     $('recovery').textContent=state?.recovery?.restored===false?'Caption recovery finished, but the previous panel could not be fully restored. You can close or reopen it in YouTube.':state?.recovery?.reason==='searched_transcript'?'Your transcript search was preserved. Clear it in YouTube and retrieve captions again.':'';
     $('undo').hidden=!state?.lastSkip;$('undo').disabled=busy||mode==='off'||!state?.lastSkip?.available||state?.lastSkip?.undone;
-    $('last-skip').textContent=state?.lastSkip?'Last jump: '+formatTime(state.lastSkip.previousTime)+' → '+formatTime(state.lastSkip.segment.end)+(state.lastSkip.undone?' · Undone':''):'';
+    $('last-skip').textContent=state?.lastSkip?'Last skip: '+formatTime(state.lastSkip.previousTime)+' → '+formatTime(state.lastSkip.segment.end)+(state.lastSkip.undone?' · Undone':''):'';
     $('reset').hidden=!state?.rejected?.length;$('reset').disabled=busy;
     const segments=state?.segments||[];
     const signature=JSON.stringify([state?.token,mode,state?.paused,state?.rejected,state?.behaviors,segments]);
@@ -63,7 +62,7 @@ $('reset').addEventListener('click',()=>action('RESET_CORRECTIONS'));
 chrome.runtime.onMessage.addListener(message=>{if(message.type==='VIEWER_STATE'&&message.state?.videoId===current?.videoId&&message.state?.token===current?.token)render({...message.state,lastSkip:current?.lastSkip});});
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==='sync')loadSettings(chrome.storage.sync).then(value=>{settings=value;$('mode').value=value.mode;render(current);}).catch(()=>{});});
 function showConsent(given){$('consent').hidden=given;$('main').hidden=!given;}
-hasConsent(chrome.storage.local).then(showConsent).catch(()=>{});
+hasConsent(chrome.storage.local).then(showConsent).catch(()=>showConsent(false));
 $('review-consent').addEventListener('click',()=>{void chrome.tabs.create({url:chrome.runtime.getURL('welcome.html')});});
 chrome.storage.onChanged.addListener((changes,area)=>{if(consentGiven(changes,area))showConsent(true);});
 const timer=setInterval(()=>{if(!busy)void refresh();},1000);window.addEventListener('pagehide',()=>clearInterval(timer));void refresh();
