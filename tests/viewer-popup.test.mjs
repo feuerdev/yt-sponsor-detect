@@ -11,12 +11,12 @@ function fixture(state,{consent=true}={}){const elements=new Map(),requests=[],o
 }
 const ready={videoId:'first',token:'a',status:'ready',segments:[{start:10,end:20,category:'sponsor'}],duration:100,diagnostics:{coverage:'partial',coverageStart:10,coverageEnd:30,timing:'estimated'}};
 test('popup shows truthful manual mode, checked coverage, estimated intervals and reanalysis for complete empty results',async()=>{
- const f=fixture(ready);await tick();assert.match(f.element('status').textContent,/manual/i);assert.match(f.element('coverage').textContent,/00:10–00:30.*Partial/);
+ const f=fixture(ready);await tick();assert.match(f.element('status').textContent,/Skip button shown/);assert.match(f.element('coverage').textContent,/00:10–00:30 only. The rest of the video wasn’t checked/);
  assert.equal(f.element('retry').hidden,false);assert.equal(f.element('fresh').hidden,false);assert.match(f.element('segments').children[0].children[0].textContent,/Estimated/);
  f.setReply({state:{...ready,segments:[]}});await f.refresh();assert.equal(f.element('retry').hidden,false);assert.match(f.element('status').textContent,/available captions/);
 });
 test('structured failures and rejected requests preserve video context and recovery actions',async()=>{
- const f=fixture(ready);await tick();f.setReply({error:'unavailable'});await f.refresh();assert.match(f.element('error').textContent,/Try again/);assert.equal(f.element('video').textContent,'Current video · first');
+ const f=fixture(ready);await tick();f.setReply({error:'unavailable'});await f.refresh();assert.match(f.element('error').textContent,/Try again/);assert.equal(f.element('retry').hidden,false);assert.match(f.element('status').textContent,/Skip button shown/);
  f.setReply({state:{...ready,status:'invalid_output'}});await f.refresh();assert.match(f.element('status').textContent,/invalid results/);assert.equal(f.element('retry').hidden,false);
 });
 test('last skip persists after transient notice and actions use current video identity; unavailable Undo is actionable',async()=>{

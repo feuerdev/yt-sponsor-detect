@@ -103,7 +103,7 @@ test('ad status settles without rewriting caption and ad text on every refresh',
         assert.equal(text.textContent,'Waiting for YouTube ad to finish');
         const updates=text.textUpdates;f.refresh();f.refresh();
         assert.equal(text.textUpdates,updates,'Observer refresh must not produce new status mutations');
-        f.player.className='';f.refresh();assert.equal(text.textContent,'Caption check complete · Automatic skipping');
+        f.player.className='';f.refresh();assert.equal(text.textContent,'Caption check complete · Automatic skip is on');
     }finally{f.close();}
 });
 

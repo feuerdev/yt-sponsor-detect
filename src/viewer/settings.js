@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 export const MODES=Object.freeze(['off','manual','automatic']);
+export const MODE_LABELS=Object.freeze({off:'Off',manual:'Show Skip button',automatic:'Skip automatically'});
 export const DEFAULT_SETTINGS=Object.freeze({viewerSchema:2,mode:'automatic',isEnabled:true,autoSkip:true,selfPromotion:false});
 export function normalizeSettings(value={}) {
     const mode=value.viewerSchema===2&&MODES.includes(value.mode)?value.mode:
@@ -24,6 +25,6 @@ export const STATUS_TEXT=Object.freeze({
 });
 export function statusText(state) {
     if(!state)return 'Open a YouTube video';
-    if(state.status==='ready')return state.segments?.length?'Caption check complete · '+(state.mode==='manual'?'Manual skipping':state.paused?'Automatic skips paused':'Automatic skipping'):'Checked available captions: no possible sponsors found';
+    if(state.status==='ready')return state.segments?.length?'Caption check complete · '+(state.mode==='manual'?'Skip button shown':state.paused?'Automatic skips paused for this visit':'Automatic skip is on'):'Checked available captions: no possible sponsors found';
     return STATUS_TEXT[state.status]||'Could not read this video’s status';
 }

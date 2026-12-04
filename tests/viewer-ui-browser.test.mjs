@@ -61,7 +61,7 @@ test('production player supports native Skip/Undo clicks, timeline hover, keyboa
         await browser.command('Input.dispatchMouseEvent',{type:'mouseMoved',...hover});
         assert.match(await browser.eval("document.querySelector('.ss-marker-label').textContent"),/00:10–00:20/);
         assert.equal(await browser.eval(`document.elementFromPoint(${hover.x},${hover.y}).className`),'ytp-progress-bar','Markers must not intercept native seeking');
-        await click('.ss-control');assert.equal(await browser.eval("document.activeElement.getAttribute('aria-label')"),'Sponsor detection mode');
+        await click('.ss-control');assert.equal(await browser.eval("document.activeElement.getAttribute('aria-label')"),'Sponsor skipping');
         await browser.command('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
         assert.equal(await browser.eval("document.querySelector('.ss-controls-panel').hidden"),true);assert.equal(await browser.eval("document.activeElement.classList.contains('ss-control')"),true);
         await browser.eval("window.undos=0;ui.skipped({seconds:5,undo:()=>{window.undos++;return true;}});true");

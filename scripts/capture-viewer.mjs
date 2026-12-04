@@ -19,7 +19,7 @@ const listeners=[],changes=[];const stored={viewerSchema:1,isEnabled:true,autoSk
 const storage=values=>({get:async key=>key===null?{...values}:{[key]:values[key]},set:async value=>{Object.assign(values,value);},remove:async keys=>{for(const key of [].concat(keys))delete values[key];}});
 const sync=storage(stored);sync.set=async values=>{Object.assign(stored,values);for(const listener of changes)listener(Object.fromEntries(Object.entries(values).map(([key,newValue])=>[key,{newValue}])),'sync');};
 const coordinator=new SessionCoordinator({settings:sync,corrections:new CorrectionStore(storage(cached)),cache:new ResultCache(storage(cached)),modelKey:'synthetic-fixture-v1',detect:async()=>({segments:[{start:1,end:4,category:'sponsor'}],diagnostics:{model:'synthetic fixture',quality:'no model inference',backend:'fixture'}}),notify:(_,state)=>listeners.forEach(fn=>fn({type:'VIEWER_STATE',state},{id:'fixture'}))});
-window.chrome={storage:{sync,onChanged:{addListener:fn=>changes.push(fn)}},runtime:{id:'fixture',onMessage:{addListener:fn=>listeners.push(fn)},sendMessage:async message=>{
+window.chrome={storage:{sync,local:storage({consent:{version:1}}),onChanged:{addListener:fn=>changes.push(fn),removeListener:fn=>changes.splice(changes.indexOf(fn)>>>0,1)}},runtime:{id:'fixture',onMessage:{addListener:fn=>listeners.push(fn)},sendMessage:async message=>{
  if(message.type==='START_SESSION')return {state:await coordinator.begin(1,message.videoId,message.token,{retry:message.retry,paused:message.paused})};
  if(message.type==='SUBMIT_TRANSCRIPT')return {state:await coordinator.submit(1,message.token,message.transcript)};
  if(message.type==='TRANSCRIPT_UNAVAILABLE')return {state:coordinator.unavailable(1,message.token,message.reason)};

@@ -33,7 +33,7 @@ test('mode migration retains explicit manual and disabled preferences and defaul
  assert.equal(normalizeSettings({}).mode,'automatic');
  let values={viewerSchema:1,autoSkip:false,isEnabled:true};const storage={get:async()=>values,set:async v=>{values={...values,...v};}};
  await initializeSettings(storage);assert.equal(values.mode,'manual');assert.equal(values.viewerSchema,2);
- assert.match(statusText({status:'ready',mode:'manual',segments:[{}]}),/manual/i);
+ assert.match(statusText({status:'ready',mode:'manual',segments:[{}]}),/Skip button shown/);
  assert.match(statusText({status:'ready',mode:'automatic',paused:true,segments:[{}]}),/paused/i);
 });
 test('old retained Undo cannot control a newer skip or video, and stale Skip cannot override rejection',()=>{
