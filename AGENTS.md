@@ -6,11 +6,12 @@ There is no CI for PRs. The agent that implements a change verifies it before it
 
 ## Verification
 
-| Change                                       | Run                                                                               |
-| -------------------------------------------- | --------------------------------------------------------------------------------- |
-| Any code                                     | `npm test`, and `npm run build` after `npm run setup`                             |
-| Anything a viewer sees or playback behaviour | also load `dist/` unpacked and try it on a real YouTube video with a sponsor read |
-| Only Markdown                                | nothing                                                                           |
+| Change                                       | Run                                                                                                                         |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Any code                                     | `npm test`, and `npm run build` after `npm run setup`                                                                       |
+| Detection or the runtime                     | also `node scripts/live-check.mjs` on a few real videos with sponsor reads (see [docs/development.md](docs/development.md)) |
+| Anything a viewer sees or playback behaviour | also `npm test` with `BENCH_CHROME` set, and try it on a real YouTube video with a sponsor read                             |
+| Only Markdown                                | nothing                                                                                                                     |
 
 `npm test` runs `scripts/check.mjs`, `bench/check.mjs` and the Node tests one at a time. Tests that need a real Chrome are skipped unless `BENCH_CHROME` points to a Chrome binary. The extension version in `src/manifest.json`, `package.json` and `package-lock.json` must match.
 
