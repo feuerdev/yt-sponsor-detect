@@ -14,10 +14,10 @@ Estimates can include some ordinary content. Videos need English speech captions
 
 ## Privacy
 
-Captions are fetched from YouTube by your browser and analysed locally. They're never uploaded. Settings sync through Chrome, finished estimates stay in local storage for up to 48 hours, and "Not a sponsor" corrections stay until you reset them.
+Captions are fetched from YouTube by your browser and analysed locally. They're never uploaded. Settings sync through Chrome. Finished estimates for the last 30 videos are kept in local storage and reused for up to 48 hours, and "Not a sponsor" corrections stay until you reset them.
 
 ## License
 
-The extension is licensed under [GPL-3.0-only](LICENSE). The bundled Ettin model weights and the SponsorBlock-derived labels they were trained on are [CC BY-NC-SA 4.0](licenses/NOTICE.md), so the extension stays free of charge. See the [third-party notices](licenses/NOTICE.md) and the [viewer attribution](docs/viewer-attribution.md).
+The extension's code is licensed under [GPL-3.0-only](LICENSE). The bundled Ettin model weights and the SponsorBlock-derived labels they were trained on stay under [CC BY-NC-SA 4.0](licenses/NOTICE.md), including its non-commercial condition. This project offers the extension free of charge. See the [third-party notices](licenses/NOTICE.md) and the [viewer attribution](docs/viewer-attribution.md).
 
 Building and the evidence behind the detector are in [docs/development.md](docs/development.md).

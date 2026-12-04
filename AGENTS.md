@@ -20,4 +20,4 @@ The PR description has a Verification section: the head commit, each command wit
 
 ## Licensing
 
-The code is GPL-3.0-only. The Ettin weights are CC BY-NC-SA 4.0, so the extension must stay free of charge: no payments, ads or premium features. Third-party notices are in [licenses/NOTICE.md](licenses/NOTICE.md).
+The code is GPL-3.0-only. The bundled Ettin weights are CC BY-NC-SA 4.0, and their non-commercial condition applies to every distribution of the extension: no payments, ads, premium features or other commercial use. The extension is offered free of charge. Third-party notices are in [licenses/NOTICE.md](licenses/NOTICE.md).
