@@ -10,6 +10,7 @@ import {TRANSCRIPT_VERSION,validVideoId} from '../src/viewer/transcript.js';
 import {captureOpenTranscript,cancelTranscriptRecovery} from '../src/transcript-panel.js';
 import {CorrectionStore} from '../src/viewer/corrections.js';
 import {panelToTranscript} from '../src/viewer/panel.js';
+import {hasConsent} from '../src/viewer/consent.js';
 const source=readFileSync(new URL('../src/viewer-background.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace('export const coordinator','const coordinator');
 const tick=async()=>{for(let i=0;i<4;i++)await new Promise(resolve=>setImmediate(resolve));};
 const transcript={videoId:'first',duration:30,timing:'word',track:'automatic',language:'en',words:[{text:'sponsor',start:1,end:2}]};
@@ -20,8 +21,8 @@ function fixture(){
     const chrome={scripting:{executeScript:async request=>{f.scripts??=[];f.scripts.push(request);if(request.func===cancelTranscriptRecovery)return [{}];return f.panelPending?await f.panelPending:[{result:f.panel}];}},i18n:{detectLanguage:async()=>f.languagePending?await f.languagePending:{isReliable:true,languages:[{language:'en',percentage:100}]}},runtime:{id:'extension',getURL:path=>'chrome-extension://extension/'+path,getContexts:async()=>f.contexts,
         onInstalled:event('installed'),onMessage:event('message'),sendMessage:async message=>{f.messages.push(message);if(message.type==='RUN_DETECTION')return {segments:[{start:1,end:4,category:'sponsor'}]};return {};},},
         storage:{sync:f.sync,local:f.local,onChanged:event('changed')},offscreen:{createDocument:async()=>{f.created++;if(f.create)await f.create();f.contexts=[{}];}},
-        tabs:{onRemoved:event('removed'),onUpdated:event('updated'),sendMessage:async(id,message)=>{f.messages.push({...message,tabId:id});if(message.type==='GET_PLAYER_SESSION')return f.playerSession;},get:async()=>({id:1,url:f.url||'https://www.youtube.com/watch?v=first'}),query:async()=>[{id:1,url:'https://www.youtube.com/watch?v=first'}]}};
-    const context=vm.createContext({chrome,initializeSettings,SessionCoordinator,ResultCache,MODEL_SPEC,TRANSCRIPT_VERSION,validVideoId,captureOpenTranscript,cancelTranscriptRecovery,CorrectionStore,panelToTranscript,URL});vm.runInContext(source,context);
+        tabs:{create:async request=>{f.opened??=[];f.opened.push(request.url);},onRemoved:event('removed'),onUpdated:event('updated'),sendMessage:async(id,message)=>{f.messages.push({...message,tabId:id});if(message.type==='GET_PLAYER_SESSION')return f.playerSession;},get:async()=>({id:1,url:f.url||'https://www.youtube.com/watch?v=first'}),query:async()=>[{id:1,url:'https://www.youtube.com/watch?v=first'}]}};
+    const context=vm.createContext({chrome,initializeSettings,SessionCoordinator,ResultCache,MODEL_SPEC,TRANSCRIPT_VERSION,validVideoId,captureOpenTranscript,cancelTranscriptRecovery,CorrectionStore,panelToTranscript,hasConsent,URL});vm.runInContext(source,context);
     f.coordinator=vm.runInContext('coordinator',context);
     f.sender={id:'extension',tab:{id:1,url:'https://www.youtube.com/watch?v=first'},url:'https://www.youtube.com/watch?v=first'};
     f.call=(message,sender=f.sender)=>new Promise(resolve=>{if(f.message(message,sender,resolve)!==true)resolve(undefined);});
@@ -113,4 +114,11 @@ test('fullscreen player pause and correction restore the current completed sessi
 test('content cancellation reaches MAIN after worker restart even without its recovery map',async()=>{
  const f=fixture();await tick();assert.equal((await f.call({type:'CANCEL_PANEL',videoId:'first',token:'old'})).cancelled,true);
  assert.ok(f.scripts.some(s=>s.func===cancelTranscriptRecovery&&s.args[0]==='first'&&s.args[1]==='old'));
+});
+test('install and an update without consent open the welcome page, an update with consent does not',async()=>{
+    const f=fixture();await tick();
+    f.installed({reason:'install'});await tick();assert.deepEqual(f.opened,['chrome-extension://extension/welcome.html']);
+    f.installed({reason:'update'});await tick();assert.equal(f.opened.length,2);
+    f.local.values.consent={version:1};f.installed({reason:'update'});await tick();assert.equal(f.opened.length,2);
+    f.installed({reason:'chrome_update'});await tick();assert.equal(f.opened.length,2);
 });

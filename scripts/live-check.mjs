@@ -23,6 +23,7 @@ const context = await chromium.launchPersistentContext('', {
     ],
 });
 const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
+await worker.evaluate(() => chrome.storage.local.set({ consent: { version: 1 } }));
 
 async function reference(videoId) {
     const response = await fetch(`https://sponsor.ajay.app/api/skipSegments?videoID=${videoId}&category=sponsor`);

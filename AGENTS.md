@@ -22,3 +22,7 @@ The PR description has a Verification section: the head commit, each command wit
 ## Licensing
 
 The code is GPL-3.0-only. The bundled Ettin weights are CC BY-NC-SA 4.0, and their non-commercial condition applies to every distribution of the extension: no payments, ads, premium features or other commercial use. The extension is offered free of charge. Third-party notices are in [licenses/NOTICE.md](licenses/NOTICE.md).
+
+## Consent
+
+The Chrome Web Store requires consent before the extension handles user data. `src/viewer-content.js` starts nothing until `src/viewer/consent.js` reports consent, which `welcome.html` records. Installing, and updating without consent, opens that page. Keep [PRIVACY.md](PRIVACY.md) and `src/welcome.html` in line with what the code reads and stores.

@@ -2,6 +2,7 @@
 import {loadSettings,statusText} from './viewer/settings.js';
 import {formatTime,rangeText,coverageText,behaviorText} from './viewer/ui.js';
 import {matchesCorrection} from './viewer/corrections.js';
+import {hasConsent,consentGiven} from './viewer/consent.js';
 const $=id=>document.getElementById(id);let current=null,settings=null,intervalSignature=null,refreshEpoch=0,busy=false;
 function render(state) {
     current=state;
@@ -61,4 +62,8 @@ $('undo').addEventListener('click',()=>action('UNDO_SKIP'));
 $('reset').addEventListener('click',()=>action('RESET_CORRECTIONS'));
 chrome.runtime.onMessage.addListener(message=>{if(message.type==='VIEWER_STATE'&&message.state?.videoId===current?.videoId&&message.state?.token===current?.token)render({...message.state,lastSkip:current?.lastSkip});});
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==='sync')loadSettings(chrome.storage.sync).then(value=>{settings=value;$('mode').value=value.mode;render(current);}).catch(()=>{});});
+function showConsent(given){$('consent').hidden=given;$('main').hidden=!given;}
+hasConsent(chrome.storage.local).then(showConsent).catch(()=>{});
+$('review-consent').addEventListener('click',()=>{void chrome.tabs.create({url:chrome.runtime.getURL('welcome.html')});});
+chrome.storage.onChanged.addListener((changes,area)=>{if(consentGiven(changes,area))showConsent(true);});
 const timer=setInterval(()=>{if(!busy)void refresh();},1000);window.addEventListener('pagehide',()=>clearInterval(timer));void refresh();
