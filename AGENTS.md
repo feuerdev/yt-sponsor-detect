@@ -1,0 +1,23 @@
+# YouTube Sponsor Skipper
+
+A Manifest V3 Chrome extension that skips sponsor reads on YouTube with a local model. [docs/viewer-experience.md](docs/viewer-experience.md) describes the architecture and the evidence collected so far. [docs/development.md](docs/development.md) covers building.
+
+There is no CI for PRs. The agent that implements a change verifies it before its PR is ready.
+
+## Verification
+
+| Change                                       | Run                                                                               |
+| -------------------------------------------- | --------------------------------------------------------------------------------- |
+| Any code                                     | `npm test`, and `npm run build` after `npm run setup`                             |
+| Anything a viewer sees or playback behaviour | also load `dist/` unpacked and try it on a real YouTube video with a sponsor read |
+| Only Markdown                                | nothing                                                                           |
+
+`npm test` runs `scripts/check.mjs`, `bench/check.mjs` and the Node tests one at a time. Tests that need a real Chrome are skipped unless `BENCH_CHROME` points to a Chrome binary. The extension version in `src/manifest.json`, `package.json` and `package-lock.json` must match.
+
+Model binaries, raw captions, browser profiles and authentication state never go into Git.
+
+The PR description has a Verification section: the head commit, each command with its result, and what you tried on YouTube.
+
+## Licensing
+
+The code is GPL-3.0-only. The bundled Ettin weights are CC BY-NC-SA 4.0, and their non-commercial condition applies to every distribution of the extension: no payments, ads, premium features or other commercial use. The extension is offered free of charge. Third-party notices are in [licenses/NOTICE.md](licenses/NOTICE.md).

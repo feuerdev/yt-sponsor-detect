@@ -1,32 +1,23 @@
-# Local YouTube sponsor viewer
+# YouTube Sponsor Skipper
 
-An experimental desktop Chrome extension for English paid sponsors, using the pinned Ettin INT8 detector locally with WebGPU and CPU/WASM fallback. This viewer redesign enables automatic skipping by default, keeps playback running during analysis, and provides a compact Undo control. Undo returns to the exact position before the jump and prevents repeated skipping for the visit. Watch segment replays the full estimate. Not a sponsor saves a local correction for that video until reset. Estimates can include ordinary content.
+A Chrome extension that skips the sponsor reads in YouTube videos. It reads the video's English captions and runs a small sponsor detection model on your own computer, with WebGPU or on the CPU. There's no server and no crowdsourced database, so it also works on videos nobody has labelled.
 
-Captions are acquired proactively with English-track fallback. If internal YouTube requests fail, the existing public transcript-panel recovery is retained; its panel may briefly open and is restored when safe. Partial panel transcripts show limited coverage and are not cached as complete results. Videos without usable English speech captions remain playable. Self-promotion is not currently supported by the retained model.
+## Use
 
-The popup focuses on the current video: Off / Manual / Automatic mode, visit-only automatic-skip pause, caption coverage, recheck/fresh retrieval, estimated intervals, Undo and saved corrections. The player stays quiet except for Skip and an eight-second Undo notice. Sponsor Skipper controls are also available in YouTube’s controls bar and fullscreen. Viewing preferences apply without reloading. Classification phrases and numeric thresholds are hidden from normal settings.
+- **Automatic** (the default) skips an estimated sponsor segment when playback reaches it. An Undo notice stays for eight seconds and jumps back to exactly where you were.
+- **Manual** shows a Skip button instead.
+- **Off** stops detection.
 
-## Build and install
+The extension's popup and its button in YouTube's player controls show the current video's status, let you switch the mode, pause automatic skipping for one video, check again, watch a skipped segment, or mark an estimate as "Not a sponsor" for that video.
 
-Use desktop Chrome 116+ and Node.js 24.15+.
+Estimates can include some ordinary content. Videos need English speech captions, and self-promotion isn't detected.
 
-```sh
-npm ci
-npm test
-npm run setup
-npm run build
-```
+## Privacy
 
-Setup streams and verifies the pinned assets from `src/model-spec.js`; builds require those real assets. Load `dist/` as an unpacked extension through `chrome://extensions`. No model binaries, raw captions, browser profiles or authentication state are committed.
+Captions are fetched from YouTube by your browser and analysed locally. They're never uploaded. Settings sync through Chrome. Finished estimates for the last 30 videos are kept in local storage and reused for up to 48 hours, and "Not a sponsor" corrections stay until you reset them.
 
-## Evidence and limits
+## License
 
-The previous benchmark branch's pinned Ettin/Flow pipeline, GPU failure recovery, caption-panel recovery and evaluation tooling are preserved. The new viewer uses provided word timestamps where available and estimated panel timing otherwise. That timing/preprocessing path needs its own evaluation; prior cue-based quality measurements do not establish viewer accuracy or an ordinary-content-loss bound.
+The extension's code is licensed under [GPL-3.0-only](LICENSE). The bundled Ettin model weights and the SponsorBlock-derived labels they were trained on stay under [CC BY-NC-SA 4.0](licenses/NOTICE.md), including its non-commercial condition. This project offers the extension free of charge. See the [third-party notices](licenses/NOTICE.md) and the [viewer attribution](docs/viewer-attribution.md).
 
-[The implementation and evidence ledger](docs/viewer-experience.md) distinguishes source fixtures, rendered native-media checks, historical benchmark work and remaining installed-extension/live YouTube/model checks. Synthetic detector fixtures do not prove accuracy. No other device is currently available for new ordinary-device measurements, and neural workloads are not retried on the constrained VPS.
-
-## Privacy and licensing
-
-Inference uses bundled local assets and does not upload captions. YouTube requests and initial asset setup need network access. Settings use Chrome sync storage; complete estimated intervals stay in local storage for up to 48 hours. Full runtime network behavior still needs installed-browser verification.
-
-The original project remains UNLICENSED. Ettin weights are CC BY-NC-SA 4.0; the retained Flow decoder is GPL-3.0-only. Viewer modules adapting SponsorSkip's design are GPL-3.0-or-later. See [third-party notices](licenses/NOTICE.md) and [viewer attribution](docs/viewer-attribution.md). No store release, commercial rights clearance, merge or deployment is part of this change.
+Building and the evidence behind the detector are in [docs/development.md](docs/development.md).

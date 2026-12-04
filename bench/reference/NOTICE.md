@@ -21,4 +21,4 @@ Other assets
 - ONNX Runtime Web: MIT; Hugging Face tokenizers and Transformers.js: Apache-2.0. Runtime license files remain in npm packages; setup copies them with distributable benchmark runtime files.
 - SponsorBlock crowd annotations: CC BY-NC-SA 4.0; source https://sponsor.ajay.app and snapshot timestamp retained per video. No submission means unknown, not negative.
 - YouTube captions: acquisition provenance and raw hashes retained locally; not committed or redistributed. No permission to redistribute raw caption text is assumed.
-- Original production project code remains UNLICENSED. New standalone benchmark source is GPL-3.0-or-later; see ../LICENSE and ../NOTICE.md. This is not an extension/model distribution or release authorization.
+- The production extension is GPL-3.0-only; see ../../LICENSE. Standalone benchmark source is GPL-3.0-or-later; see ../LICENSE and ../NOTICE.md.

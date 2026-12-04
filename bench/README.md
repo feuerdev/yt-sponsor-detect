@@ -73,7 +73,7 @@ Fresh load uses a new browser process but OS disk cache is unspecified. Browser 
 - SponsorSkip: unchanged pinned reference detector, first-subtoken pooling, pruned special/pad token remapping, fixed masked windows, overlap averaging and hysteresis decoding. Cached pure decoder derives from the same GPL source. Word timestamps are interpolated within available cues, with a 0.4 s tail as upstream; out-of-duration results are rejected, not silently clamped.
 - Keyword: four frozen explicit phrases at native cue times; diagnostic, no automatic-skip recommendation.
 
-Weights and labels have separate rights from code. See `reference/NOTICE.md`, included GPL license and model registry. Non-commercial eligibility does not eliminate attribution/share-alike, existing unverified MobileBERT redistribution rights or the project's UNLICENSED code status. No store package or model distribution is approved here.
+Weights and labels have separate rights from code. See `reference/NOTICE.md`, included GPL license and model registry. Non-commercial eligibility does not eliminate attribution/share-alike or existing unverified MobileBERT redistribution rights.
 
 ## macOS continuation
 
