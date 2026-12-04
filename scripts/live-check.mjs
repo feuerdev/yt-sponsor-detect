@@ -44,29 +44,33 @@ function overlap(a, b) {
     return Math.max(0, Math.min(a.end, b.end) - Math.max(a.start, b.start));
 }
 
-const page = await context.newPage();
 const report = [];
-for (const videoId of videos) {
-    await page.goto(`https://www.youtube.com/watch?v=${videoId}`, { waitUntil: 'domcontentloaded' });
-    const started = Date.now();
-    const entry = await cached(videoId, 180000);
-    const expected = await reference(videoId);
-    const row = { videoId, reference: expected, seconds: Math.round((Date.now() - started) / 1000) };
-    if (!entry) {
-        row.result = 'no result within 180 s';
+try {
+    const page = await context.newPage();
+    for (const videoId of videos) {
+        await page.goto(`https://www.youtube.com/watch?v=${videoId}`, { waitUntil: 'domcontentloaded' });
+        const started = Date.now();
+        const entry = await cached(videoId, 180000);
+        const expected = await reference(videoId);
+        const row = { videoId, reference: expected, seconds: Math.round((Date.now() - started) / 1000) };
+        if (!entry) {
+            row.result = 'no result within 180 s';
+            console.error(JSON.stringify(row));
+            report.push(row);
+            continue;
+        }
+        row.backend = entry.diagnostics?.backend;
+        row.estimates = entry.segments.map(({ start, end }) => ({ start: Math.round(start), end: Math.round(end) }));
+        const covered = expected.reduce((sum, segment) => sum + entry.segments.reduce((part, estimate) => part + overlap(segment, estimate), 0), 0);
+        const referenceSeconds = expected.reduce((sum, segment) => sum + segment.end - segment.start, 0);
+        const estimatedSeconds = entry.segments.reduce((sum, segment) => sum + segment.end - segment.start, 0);
+        row.sponsorCovered = referenceSeconds ? `${Math.round((100 * covered) / referenceSeconds)}%` : 'n/a';
+        row.ordinarySkipped = Math.round(estimatedSeconds - covered);
         console.error(JSON.stringify(row));
         report.push(row);
-        continue;
     }
-    row.backend = entry.diagnostics?.backend;
-    row.estimates = entry.segments.map(({ start, end }) => ({ start: Math.round(start), end: Math.round(end) }));
-    const covered = expected.reduce((sum, segment) => sum + entry.segments.reduce((part, estimate) => part + overlap(segment, estimate), 0), 0);
-    const referenceSeconds = expected.reduce((sum, segment) => sum + segment.end - segment.start, 0);
-    const estimatedSeconds = entry.segments.reduce((sum, segment) => sum + segment.end - segment.start, 0);
-    row.sponsorCovered = referenceSeconds ? `${Math.round((100 * covered) / referenceSeconds)}%` : 'n/a';
-    row.ordinarySkipped = Math.round(estimatedSeconds - covered);
-    console.error(JSON.stringify(row));
-    report.push(row);
+} finally {
+    await context.close();
 }
 console.log(JSON.stringify(report, null, 2));
-await context.close();
+if (report.some(row => row.result)) process.exitCode = 1;
