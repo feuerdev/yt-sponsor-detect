@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LocalSkip for YouTube™",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Skips sponsor reads in YouTube™ videos. A local model finds them in the captions: no server, no crowdsourced database.",
   "permissions": [
     "storage",

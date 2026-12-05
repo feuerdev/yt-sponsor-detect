@@ -43,7 +43,7 @@ export async function loadEttinEngine({ort,Tokenizer,fetchJson,baseUrl,runtimeUr
     const tokenizer=new Tokenizer(await fetchJson(new URL('tokenizer.json',baseUrl).href),await fetchJson(new URL('tokenizer_config.json',baseUrl).href));
     const graph=new URL(MODEL_SPEC.files.at(-1).path,baseUrl).href;
     const load=async backend=>{
-        const session=await ort.InferenceSession.create(graph,{executionProviders:[backend],graphOptimizationLevel:'all'});
+        const session=await ort.InferenceSession.create(graph,{executionProviders:[backend],graphOptimizationLevel:'all',logSeverityLevel:3});
         return createEttinEngine({ort,tokenizer,session,config,backend});
     };
     let active,recovery=null,disposed=false;
