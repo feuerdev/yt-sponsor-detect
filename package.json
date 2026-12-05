@@ -1,6 +1,6 @@
 {
   "name": "yt-sponsor-detect",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Experimental local classification of YouTube sponsor captions",
   "main": "src/background.js",
   "type": "module",
