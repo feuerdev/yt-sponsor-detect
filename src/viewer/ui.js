@@ -29,7 +29,7 @@ export class PlayerUI {
         if(this.player===player&&this.root?.isConnected){this.bindControl();return;}
         this.destroy();this.player=player;if(!player)return;
         const root=this.doc.createElement('div');root.className='ss-viewer';root.id='ss-viewer';player.appendChild(root);this.root=root;
-        const panel=this.doc.createElement('div');panel.className='ss-controls-panel';panel.id='ss-controls-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Sponsor Skipper controls');
+        const panel=this.doc.createElement('div');panel.className='ss-controls-panel';panel.id='ss-controls-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','LocalSkip controls');
         const status=this.doc.createElement('div');status.className='ss-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
         const text=this.doc.createElement('span');status.appendChild(text);panel.appendChild(status);
         const select=this.doc.createElement('select');select.setAttribute('aria-label','Sponsor skipping');
@@ -64,12 +64,10 @@ export class PlayerUI {
         const button=this.button('',()=>{
             this.panel.hidden=!this.panel.hidden;button.setAttribute('aria-expanded',String(!this.panel.hidden));
             if(!this.panel.hidden)this.modeSelect.focus?.();
-        });button.className='ytp-button ss-control';button.title='Sponsor Skipper controls';button.setAttribute('aria-label','Sponsor Skipper controls');button.setAttribute('aria-controls','ss-controls-panel');button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');
+        });button.className='ytp-button ss-control';button.title='LocalSkip controls';button.setAttribute('aria-label','LocalSkip controls');button.setAttribute('aria-controls','ss-controls-panel');button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');
         const svg=this.doc.createElementNS('http://www.w3.org/2000/svg','svg');
         for(const [name,value] of Object.entries({viewBox:'0 0 24 24','aria-hidden':'true',focusable:'false',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round'}))svg.setAttribute(name,value);
-        // A shield with a skip chevron identifies sponsor filtering without
-        // suggesting a mode switch. The button's name describes its action.
-        for(const d of ['M12 3 4.5 6v5.2c0 4.2 2.6 7.2 7.5 9.8 4.9-2.6 7.5-5.6 7.5-9.8V6L12 3Z','m10 9 3.5 3-3.5 3M15 9v6']){
+        for(const d of ['M3.5 17.5h17','M10 15.5h4v4h-4z','M5.5 13c1.6-5.3 11.4-5.3 13 0','m15.8 11.6 2.7 1.4 1.2-2.8']){
             const path=this.doc.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);svg.appendChild(path);
         }
         button.appendChild(svg);

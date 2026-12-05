@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Sponsor Skipper",
-  "version": "0.2.0",
-  "description": "Automatically skips estimated English sponsor segments using local caption analysis.",
+  "name": "LocalSkip for YouTube™",
+  "version": "1.0.0",
+  "description": "Skips sponsor reads in YouTube™ videos. A local model finds them in the captions: no server, no crowdsourced database.",
   "permissions": [
     "storage",
     "offscreen",
@@ -42,10 +42,12 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Sponsor Skipper"
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+    "default_title": "LocalSkip"
   },
   "content_security_policy": {
     "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'"
   },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   "minimum_chrome_version": "116"
 }
