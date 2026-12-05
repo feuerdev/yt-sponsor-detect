@@ -1,4 +1,4 @@
-# YouTube Sponsor Skipper
+# LocalSkip
 
 A Manifest V3 Chrome extension that skips sponsor reads on YouTube with a local model. [docs/viewer-experience.md](docs/viewer-experience.md) describes the architecture and the evidence collected so far. [docs/development.md](docs/development.md) covers building.
 
@@ -30,3 +30,7 @@ The Chrome Web Store requires consent before the extension handles user data. `s
 ## Releases
 
 A push to `main` that changes [src/manifest.json](src/manifest.json) runs [the release workflow](.github/workflows/release.yml): if the manifest's version has no release yet, it downloads and verifies the pinned model, runs `npm test` with the native browser checks, builds, and publishes release `v<version>` with the zip to upload to the Chrome Web Store. The release's tag is the source of that version, as [licenses/NOTICE.md](licenses/NOTICE.md) promises. To release, bump the version in `src/manifest.json`, `package.json` and `package-lock.json` in a PR and merge it.
+
+## Store
+
+[store/LISTING.md](store/LISTING.md) holds the Chrome Web Store listing text and privacy answers. `node scripts/store-images.mjs` regenerates the store images in `store/` from the built UI after `npm run build`. Look at every image after regenerating. The icon's source is `src/icon.svg`, and `node scripts/icons.mjs` renders `src/icons/`.

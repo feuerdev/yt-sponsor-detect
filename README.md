@@ -1,6 +1,10 @@
-# YouTube Sponsor Skipper
+# LocalSkip
 
 A Chrome extension that skips the sponsor reads in YouTube videos. It reads the video's English captions and runs a small sponsor detection model on your own computer, with WebGPU or on the CPU. There's no server and no crowdsourced database, so it also works on videos nobody has labelled.
+
+## Install
+
+Download the zip from the [latest release](https://github.com/feuerdev/yt-sponsor-detect/releases/latest) and unzip it. Open `chrome://extensions`, turn on Developer mode, click **Load unpacked** and choose the unzipped folder.
 
 ## Use
 
@@ -14,7 +18,7 @@ Estimates can include some ordinary content. Videos need English speech captions
 
 ## Privacy
 
-Sponsor Skipper asks for your agreement before it reads anything on YouTube. Captions are fetched from YouTube by your browser and analyzed locally. They're never uploaded. Settings sync through Chrome. Finished estimates for the last 30 videos are kept in local storage and reused for up to 48 hours, and "Not a sponsor" corrections stay until you reset them. See the [privacy policy](PRIVACY.md).
+LocalSkip asks for your agreement before it reads anything on YouTube. Captions are fetched from YouTube by your browser and analyzed locally. They're never uploaded. Settings sync through Chrome. Finished estimates for the last 30 videos are kept in local storage and reused for up to 48 hours, and "Not a sponsor" corrections stay until you reset them. See the [privacy policy](PRIVACY.md).
 
 ## License
 

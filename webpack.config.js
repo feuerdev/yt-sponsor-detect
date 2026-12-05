@@ -10,7 +10,7 @@ export default {
  output:{path:path.join(root,'dist'),filename:'[name].js',clean:true},
  plugins:[new HtmlWebpackPlugin({template:'./src/popup.html',filename:'popup.html',inject:false}),new CopyPlugin({patterns:[
   {from:`model/${MODEL_SPEC.directory}`,to:`model/${MODEL_SPEC.directory}`},
-  {from:'src/manifest.json',to:'manifest.json'},{from:'src/viewer-offscreen.html',to:'viewer-offscreen.html'},{from:'src/welcome.html',to:'welcome.html'},{from:'src/viewer.css',to:'viewer.css'},{from:'LICENSE',to:'LICENSE'},{from:'docs/viewer-attribution.md',to:'licenses/VIEWER-ATTRIBUTION.md'},
+  {from:'src/manifest.json',to:'manifest.json'},{from:'src/viewer-offscreen.html',to:'viewer-offscreen.html'},{from:'src/welcome.html',to:'welcome.html'},{from:'src/icons',to:'icons'},{from:'src/viewer.css',to:'viewer.css'},{from:'LICENSE',to:'LICENSE'},{from:'docs/viewer-attribution.md',to:'licenses/VIEWER-ATTRIBUTION.md'},
   ...['ort.webgpu.bundle.min.mjs','ort-wasm-simd-threaded.asyncify.mjs','ort-wasm-simd-threaded.asyncify.wasm'].map(file=>({from:'node_modules/bench-ort/dist/'+file,to:'ort/'+file})),
   {from:'bench/reference/FLOW-LICENSE',to:'licenses/FLOW-GPL-3.0.txt'},
   {from:'bench/reference/ONNX-RUNTIME-LICENSE',to:'licenses/ONNX-RUNTIME-MIT.txt'},
